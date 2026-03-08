@@ -19,6 +19,8 @@ namespace Domain.Interfaces
         IDonHangChiTietRepository DonHangChiTiet { get; }
         IThanhToanRepository ThanhToan { get; }
         IYeuThichRepository YeuThich { get; }
+        IChatRoomRepository ChatRoom { get; }
+        IChatMessageRepository ChatMessage { get; }
 
         Task<int> SaveChangesAsync();
         Task BeginTransactionAsync();

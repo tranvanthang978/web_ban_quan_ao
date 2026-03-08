@@ -39,22 +39,30 @@ const ProfilePage = () => {
 
   useEffect(() => {
     const fetchOrders = async () => {
+      console.log('ProfilePage - fetchOrders called:', { isAuthenticated, user });
+      
       if (!isAuthenticated) {
+        console.log('ProfilePage - Not authenticated, redirecting to login');
         navigate('/login');
         return;
       }
       
       try {
         setLoading(true);
+        console.log('ProfilePage - Fetching orders...');
         const response = await orderApi.getMyOrders();
+        console.log('ProfilePage - Orders response:', response);
+        
         if (response.success) {
           const sortedOrders = (response.data || []).sort((a, b) => new Date(b.ngayDat) - new Date(a.ngayDat));
           setOrders(sortedOrders);
+          console.log('ProfilePage - Orders set:', sortedOrders);
         } else {
+          console.error('ProfilePage - Orders fetch failed:', response.message);
           toast.error(response.message || 'Không thể tải danh sách đơn hàng');
         }
       } catch (error) {
-        console.error('Error fetching orders:', error);
+        console.error('ProfilePage - Error fetching orders:', error);
         if (error.response?.status === 401) {
           toast.error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại');
           logout();

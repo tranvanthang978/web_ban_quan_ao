@@ -163,7 +163,13 @@ const OrderDetailPage = () => {
                                     />
                                     <div className="flex-1">
                                         <p className="font-medium text-sm">{item.tenSanPham}</p>
-                                        <p className="text-xs text-gray-500">{item.mauSac} • {item.size} • x{item.soLuong}</p>
+                                        <p className="text-xs text-gray-500">
+                                          {[
+                                            item.mauSac && item.mauSac.trim() && item.mauSac !== 'Mặc định' ? item.mauSac : null,
+                                            item.size && item.size.trim() && item.size !== 'Mặc định' ? item.size : null,
+                                            `x${item.soLuong}`
+                                          ].filter(Boolean).join(' • ')}
+                                        </p>
                                     </div>
                                     <p className="font-bold text-sm">{formatPrice(item.donGia * item.soLuong)}</p>
                                 </div>

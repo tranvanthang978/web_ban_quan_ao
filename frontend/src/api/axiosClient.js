@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 const axiosClient = axios.create({
-  baseURL: 'http://localhost:5281/api/v1', // Port Backend
+  baseURL: `${import.meta.env.VITE_API_BASE_URL}/api/v1`, // Port Backend
   headers: {
     'Content-Type': 'application/json',
   },

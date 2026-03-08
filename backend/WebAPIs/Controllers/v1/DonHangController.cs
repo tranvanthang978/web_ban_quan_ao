@@ -163,11 +163,8 @@ namespace WebAPIs.Controllers.v1
 
             try
             {
-                // Tạo đơn hàng từ giỏ hàng
-                var donHang = await _donHangService.CreateFromGioHangAsync(nguoiDungId, request.DiaChiGiaoHang);
-
-                // Tạo thanh toán cho đơn hàng
-                await _thanhToanService.CreateForDonHangAsync(donHang.DonHangId, request.PhuongThucThanhToan);
+                // Tạo đơn hàng từ giỏ hàng (bao gồm tạo thanh toán trong cùng transaction)
+                var donHang = await _donHangService.CreateFromGioHangAsync(nguoiDungId, request.DiaChiGiaoHang, request.PhuongThucThanhToan);
 
                 // Lấy đơn hàng với đầy đủ thông tin
                 var fullDonHang = await _donHangService.GetDonHangFullInfoAsync(donHang.DonHangId);
@@ -214,11 +211,8 @@ namespace WebAPIs.Controllers.v1
                     (item.SanPhamChiTietId, item.SoLuong, item.DonGia)
                 ).ToList();
 
-                // Tạo đơn hàng trực tiếp
-                var donHang = await _donHangService.CreateDirectAsync(nguoiDungId, request.DiaChiGiaoHang, items);
-
-                // Tạo thanh toán cho đơn hàng
-                await _thanhToanService.CreateForDonHangAsync(donHang.DonHangId, request.PhuongThucThanhToan);
+                // Tạo đơn hàng trực tiếp (bao gồm tạo thanh toán trong cùng transaction)
+                var donHang = await _donHangService.CreateDirectAsync(nguoiDungId, request.DiaChiGiaoHang, items, request.PhuongThucThanhToan);
 
                 // Lấy đơn hàng với đầy đủ thông tin
                 var fullDonHang = await _donHangService.GetDonHangFullInfoAsync(donHang.DonHangId);

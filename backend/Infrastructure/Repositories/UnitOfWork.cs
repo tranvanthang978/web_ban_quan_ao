@@ -25,6 +25,8 @@ namespace Infrastructure.Repositories
         private IDonHangChiTietRepository? _donHangChiTiet;
         private IThanhToanRepository? _thanhToan;
         private IYeuThichRepository? _yeuThich;
+        private IChatRoomRepository? _chatRoom;
+        private IChatMessageRepository? _chatMessage;
 
         public UnitOfWork(AppDbContext context)
         {
@@ -63,6 +65,12 @@ namespace Infrastructure.Repositories
 
         public IYeuThichRepository YeuThich => 
             _yeuThich ??= new YeuThichRepository(_context);
+
+        public IChatRoomRepository ChatRoom => 
+            _chatRoom ??= new ChatRoomRepository(_context);
+
+        public IChatMessageRepository ChatMessage => 
+            _chatMessage ??= new ChatMessageRepository(_context);
 
         public async Task<int> SaveChangesAsync()
         {

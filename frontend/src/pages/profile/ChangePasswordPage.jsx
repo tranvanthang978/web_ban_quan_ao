@@ -41,6 +41,11 @@ const ChangePasswordPage = () => {
       return;
     }
 
+    if (!form.currentPassword || form.currentPassword.length < 1) {
+      toast.error('Vui lòng nhập mật khẩu hiện tại');
+      return;
+    }
+
     try {
       setLoading(true);
       const response = await authApi.changePassword(form);
@@ -57,7 +62,7 @@ const ChangePasswordPage = () => {
         }, 1500);
       }
     } catch (error) {
-      const message = error.message || 'Đổi mật khẩu thất bại';
+      const message = error.response?.data?.message || error.message || 'Đổi mật khẩu thất bại';
       toast.error(message);
     } finally {
       setLoading(false);
@@ -85,7 +90,7 @@ const ChangePasswordPage = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
             {/* Mật khẩu hiện tại */}
             <div>
               <label className="block text-gray-700 font-medium mb-2">
@@ -98,7 +103,6 @@ const ChangePasswordPage = () => {
                   value={form.currentPassword}
                   onChange={handleChange}
                   className="w-full px-4 py-3 pr-12 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 transition"
-                  required
                 />
                 <button
                   type="button"
@@ -122,8 +126,6 @@ const ChangePasswordPage = () => {
                   value={form.newPassword}
                   onChange={handleChange}
                   className="w-full px-4 py-3 pr-12 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 transition"
-                  required
-                  minLength={6}
                 />
                 <button
                   type="button"
@@ -148,7 +150,6 @@ const ChangePasswordPage = () => {
                   value={form.confirmPassword}
                   onChange={handleChange}
                   className="w-full px-4 py-3 pr-12 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 transition"
-                  required
                 />
                 <button
                   type="button"

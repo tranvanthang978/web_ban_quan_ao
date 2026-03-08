@@ -92,6 +92,13 @@ namespace Application.Mappings
                 .ForMember(dest => dest.HinhAnh, opt => opt.MapFrom(src => src.SanPham != null ? src.SanPham.HinhAnh : null))
                 .ForMember(dest => dest.Gia, opt => opt.MapFrom(src => src.SanPham != null ? src.SanPham.Gia : 0))
                 .ForMember(dest => dest.TrangThai, opt => opt.MapFrom(src => src.SanPham != null && src.SanPham.TrangThai));
+
+            // Chat mappings
+            CreateMap<ChatRoom, ChatRoomResponse>()
+                .ForMember(dest => dest.TenNguoiDung, opt => opt.MapFrom(src => src.NguoiDung != null ? src.NguoiDung.HoTen : string.Empty));
+            
+            CreateMap<ChatMessage, ChatMessageResponse>()
+                .ForMember(dest => dest.TenNguoiDung, opt => opt.MapFrom(src => src.NguoiDung != null ? src.NguoiDung.HoTen : string.Empty));
         }
     }
 }

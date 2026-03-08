@@ -6,10 +6,13 @@ import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { ChatProvider } from './context/ChatContext';
 
 // Components
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
+import ChatPopup from './components/ChatPopup';
+import ConditionalChatPopup from './components/ConditionalChatPopup';
 
 // Layouts
 import ShopLayout from './layouts/ShopLayout';
@@ -28,6 +31,8 @@ import ProfilePage from './pages/shop/ProfilePage';
 import AccountSettingsPage from './pages/shop/AccountSettingsPage';
 import ChangePasswordPage from './pages/profile/ChangePasswordPage';
 import WishlistPage from './pages/shop/WishlistPage';
+import PaymentCallbackPage from './pages/shop/PaymentCallbackPage';
+import TestVNPayPage from './pages/TestVNPayPage';
 
 // Admin Pages
 import DashboardPage from './pages/admin/DashboardPage';
@@ -38,15 +43,23 @@ import ProductVariantsPage from './pages/admin/ProductVariantsPage';
 import OrdersPage from './pages/admin/OrdersPage';
 import OrderDetailPage from './pages/admin/OrderDetailPage';
 import UsersPage from './pages/admin/UsersPage';
+import ChatDashboardPage from './pages/admin/ChatDashboardPage';
+
+// Test Pages
+import TestChatPage from './pages/TestChatPage';
+import DebugPage from './pages/DebugPage';
+import DebugAuthPage from './pages/DebugAuthPage';
+import ApiTestPage from './pages/ApiTestPage';
 
 function App() {
   return (
     <AuthProvider>
       <CartProvider>
         <WishlistProvider>
-          <BrowserRouter>
-            <ScrollToTop />
-            <Routes>
+          <ChatProvider>
+            <BrowserRouter>
+              <ScrollToTop />
+              <Routes>
             {/* --- USER ROUTES (Khách hàng) --- */}
             <Route path="/" element={<ShopLayout />}>
               <Route index element={<HomePage />} />
@@ -58,6 +71,12 @@ function App() {
               <Route path="profile/settings" element={<AccountSettingsPage />} />
               <Route path="profile/change-password" element={<ChangePasswordPage />} />
               <Route path="wishlist" element={<WishlistPage />} />
+              <Route path="payment-callback" element={<PaymentCallbackPage />} />
+              <Route path="test-vnpay" element={<TestVNPayPage />} />
+              <Route path="test-chat" element={<TestChatPage />} />
+              <Route path="debug" element={<DebugPage />} />
+              <Route path="debug-auth" element={<DebugAuthPage />} />
+              <Route path="api-test" element={<ApiTestPage />} />
             </Route>
 
             {/* --- AUTH ROUTES --- */}
@@ -81,11 +100,13 @@ function App() {
               <Route path="orders" element={<OrdersPage />} />
               <Route path="orders/:id" element={<OrderDetailPage />} />
               <Route path="users" element={<UsersPage />} />
+              <Route path="chat" element={<ChatDashboardPage />} />
             </Route>
 
             {/* Redirect unknown routes */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <ConditionalChatPopup />
         </BrowserRouter>
         <ToastContainer 
           position="top-center" 
@@ -99,9 +120,10 @@ function App() {
           pauseOnHover
           theme="light"
         />
-        </WishlistProvider>
-      </CartProvider>
-    </AuthProvider>
+        </ChatProvider>
+      </WishlistProvider>
+    </CartProvider>
+  </AuthProvider>
   );
 }
 

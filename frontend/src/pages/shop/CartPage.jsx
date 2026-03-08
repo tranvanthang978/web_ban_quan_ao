@@ -93,9 +93,14 @@ const CartPage = () => {
                           {name}
                         </h3>
                       </Link>
-                      <p className="text-gray-500 text-sm mt-1">
-                        {color && size ? `${color} • ${size}` : (color || size)}
-                      </p>
+                      {(color && color.trim() && color !== 'Mặc định') || (size && size.trim() && size !== 'Mặc định') ? (
+                        <p className="text-gray-500 text-sm mt-1">
+                          {[
+                            color && color.trim() && color !== 'Mặc định' ? color : null,
+                            size && size.trim() && size !== 'Mặc định' ? size : null
+                          ].filter(Boolean).join(' • ')}
+                        </p>
+                      ) : null}
                     </div>
                     
                     {/* Giá tiền nằm góc phải trên */}

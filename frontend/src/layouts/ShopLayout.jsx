@@ -192,7 +192,7 @@ const ShopLayout = () => {
         <div className="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div>
             <h3 className="font-bold text-lg mb-4 text-red-600">FashionStore</h3>
-            <p className="text-gray-500 text-sm">Nơi bạn khám phá phong cách thời trang hiện đại, tự tin thể hiện cá tính trong từng lựa chọn.</p>
+            <p className="text-gray-500 text-sm">Shop ттα - Nơi bạn khám phá phong cách thời trang hiện đại, tự tin thể hiện cá tính trong từng lựa chọn.</p>
           </div>
           <div>
             <h4 className="font-bold mb-4">Mua sắm</h4>

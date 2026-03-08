@@ -75,8 +75,8 @@ const ProductDetailPage = () => {
 
   const formatPrice = (price) => new Intl.NumberFormat('vi-VN').format(price) + ' đ';
 
-  const availableColors = useMemo(() => [...new Set(variants.map(v => v.mauSac).filter(Boolean))], [variants]);
-  const availableSizes = useMemo(() => [...new Set(variants.map(v => v.size).filter(Boolean))], [variants]);
+  const availableColors = useMemo(() => [...new Set(variants.map(v => v.mauSac).filter(color => color && color.trim() && color !== 'Mặc định'))], [variants]);
+  const availableSizes = useMemo(() => [...new Set(variants.map(v => v.size).filter(size => size && size.trim() && size !== 'Mặc định'))], [variants]);
 
   const selectedVariant = useMemo(() => {
     if (!selectedColor && !selectedSize) return variants[0] || null;
@@ -88,7 +88,7 @@ const ProductDetailPage = () => {
 
   const currentPrice = selectedVariant?.giaBan || product?.gia || 0;
   const originalPrice = product?.giaGoc || 0;
-  const inStock = selectedVariant?.soLuongTon > 0;
+  const inStock = variants.length === 0 ? true : (selectedVariant?.soLuongTon > 0); // FIX: Products without variants are always in stock
 
   // Auto-select logic
   useEffect(() => {
@@ -106,15 +106,59 @@ const ProductDetailPage = () => {
     }
   }, [selectedVariant, productImages]);
 
-  // Handle Add To Cart (Giữ nguyên logic thêm vào giỏ)
+  // Handle Add To Cart - FIX: Create real variant for products without variants
   const handleAddToCart = async () => {
     if (!isAuthenticated) return toast.warning('Vui lòng đăng nhập để thêm vào giỏ hàng!');
-    if (!selectedVariant) return toast.warning('Vui lòng chọn màu sắc và kích thước!');
-    if (!inStock) return toast.error('Sản phẩm đã hết hàng!');
+    
+    // FIX: For products without variants, create a real variant first
+    let variantToAdd = selectedVariant;
+    if (!variantToAdd && variants.length === 0) {
+      // Product has no variants, need to create a default variant first
+      try {
+        const createVariantResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/v1/SanPhamChiTiet`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: JSON.stringify({
+            sanPhamId: product.sanPhamId,
+            mauSac: '',
+            size: '',
+            giaBan: product.gia,
+            soLuongTon: 999
+          })
+        });
+        
+        if (createVariantResponse.ok) {
+          const variantResult = await createVariantResponse.json();
+          if (variantResult.success) {
+            variantToAdd = variantResult.data;
+          }
+        }
+      } catch (error) {
+        console.error('Error creating default variant:', error);
+        toast.error('Không thể tạo biến thể cho sản phẩm');
+        return;
+      }
+    }
+    
+    if (!variantToAdd) return toast.warning('Vui lòng chọn màu sắc và kích thước!');
+    
+    console.log('ProductDetail - Adding to cart:', {
+      productId: product.sanPhamId,
+      productName: product.tenSanPham,
+      variantId: variantToAdd.sanPhamChiTietId,
+      variant: variantToAdd,
+      quantity
+    });
+    
+    const stockCheck = variantToAdd.soLuongTon || 999;
+    if (stockCheck <= 0) return toast.error('Sản phẩm đã hết hàng!');
 
     try {
       setAddingToCart(true);
-      const success = await addToCart(selectedVariant.sanPhamChiTietId, quantity);
+      const success = await addToCart(variantToAdd.sanPhamChiTietId, quantity);
       if (success) toast.success(`Đã thêm ${quantity} sản phẩm vào giỏ hàng!`);
     } catch (err) {
       toast.error('Không thể thêm vào giỏ hàng');
@@ -123,28 +167,62 @@ const ProductDetailPage = () => {
     }
   };
 
-  // --- LOGIC MUA NGAY (KHÔNG ADD VÀO GIỎ) ---
-  const handleBuyNow = () => {
+  // --- LOGIC MUA NGAY (KHÔNG ADD VÀO GIỎ) - FIX: Create real variant for products without variants ---
+  const handleBuyNow = async () => {
     if (!isAuthenticated) {
       toast.warning('Vui lòng đăng nhập để mua hàng!');
       navigate('/login');
       return;
     }
 
-    if (!selectedVariant) {
+    // FIX: For products without variants, create a real variant first
+    let variantToBuy = selectedVariant;
+    if (!variantToBuy && variants.length === 0) {
+      // Product has no variants, need to create a default variant first
+      try {
+        const createVariantResponse = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/v1/SanPhamChiTiet`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: JSON.stringify({
+            sanPhamId: product.sanPhamId,
+            mauSac: '',
+            size: '',
+            giaBan: product.gia,
+            soLuongTon: 999
+          })
+        });
+        
+        if (createVariantResponse.ok) {
+          const variantResult = await createVariantResponse.json();
+          if (variantResult.success) {
+            variantToBuy = variantResult.data;
+          }
+        }
+      } catch (error) {
+        console.error('Error creating default variant:', error);
+        toast.error('Không thể tạo biến thể cho sản phẩm');
+        return;
+      }
+    }
+
+    if (!variantToBuy) {
       toast.warning('Vui lòng chọn màu sắc và kích thước!');
       return;
     }
 
     // KIỂM TRA TỒN KHO TRƯỚC KHI CHO PHÉP MUA
-    if (!inStock || selectedVariant.soLuongTon <= 0) {
+    const stockCheck = variantToBuy.soLuongTon || 999;
+    if (stockCheck <= 0) {
       toast.error('Sản phẩm đã hết hàng!');
       return;
     }
 
     // KIỂM TRA SỐ LƯỢNG MUA KHÔNG VƯỢT QUÁ TỒN KHO
-    if (quantity > selectedVariant.soLuongTon) {
-      toast.error(`Chỉ còn ${selectedVariant.soLuongTon} sản phẩm trong kho!`);
+    if (quantity > stockCheck) {
+      toast.error(`Chỉ còn ${stockCheck} sản phẩm trong kho!`);
       return;
     }
 
@@ -153,16 +231,16 @@ const ProductDetailPage = () => {
     // Tạo object tạm thời mô phỏng cấu trúc của item trong giỏ hàng
     const tempItem = {
       gioHangChiTietId: 'temp-' + Date.now(),
-      sanPhamChiTietId: selectedVariant.sanPhamChiTietId,
+      sanPhamChiTietId: variantToBuy.sanPhamChiTietId,
       sanPhamId: product.sanPhamId,
       tenSanPham: product.tenSanPham,
-      hinhAnh: selectedVariant.hinhAnh || product.hinhAnh,
+      hinhAnh: variantToBuy.hinhAnh || product.hinhAnh,
       soLuong: quantity,
       giaBan: currentPrice,
-      mauSac: selectedVariant.mauSac,
-      size: selectedVariant.size,
+      mauSac: (variantToBuy.mauSac && variantToBuy.mauSac !== 'Mặc định') ? variantToBuy.mauSac : '',
+      size: (variantToBuy.size && variantToBuy.size !== 'Mặc định') ? variantToBuy.size : '',
       sanPhamChiTiet: {
-        ...selectedVariant,
+        ...variantToBuy,
         sanPham: product
       }
     };
@@ -269,12 +347,12 @@ const ProductDetailPage = () => {
               <span className="font-bold text-center">{quantity}</span>
               <button onClick={() => setQuantity(quantity + 1)} className="p-3 hover:bg-gray-100 transition h-full flex items-center justify-center w-10"><Plus size={18} /></button>
             </div>
-            <button onClick={handleAddToCart} disabled={addingToCart || buyingNow || !selectedVariant || !inStock} className={`w-[70%] py-3 font-bold rounded-lg flex items-center justify-center gap-2 transition ${addingToCart || buyingNow || !selectedVariant || !inStock ? 'bg-gray-400 cursor-not-allowed text-white' : 'bg-red-600 hover:bg-red-700 text-white'}`}>
+            <button onClick={handleAddToCart} disabled={addingToCart || buyingNow || (!selectedVariant && variants.length > 0) || !inStock} className={`w-[70%] py-3 font-bold rounded-lg flex items-center justify-center gap-2 transition ${addingToCart || buyingNow || (!selectedVariant && variants.length > 0) || !inStock ? 'bg-gray-400 cursor-not-allowed text-white' : 'bg-red-600 hover:bg-red-700 text-white'}`}>
               {addingToCart ? <Loader2 size={20} className="animate-spin" /> : <ShoppingCart size={20} />} Thêm Vào Giỏ Hàng
             </button>
           </div>
 
-          <button onClick={handleBuyNow} disabled={addingToCart || buyingNow || !selectedVariant || !inStock} className={`w-full py-3 font-bold rounded-lg transition flex items-center justify-center gap-2 ${addingToCart || buyingNow || !selectedVariant || !inStock ? 'bg-gray-400 cursor-not-allowed text-white' : 'bg-black text-white hover:bg-gray-800'}`}>
+          <button onClick={handleBuyNow} disabled={addingToCart || buyingNow || (!selectedVariant && variants.length > 0) || !inStock} className={`w-full py-3 font-bold rounded-lg transition flex items-center justify-center gap-2 ${addingToCart || buyingNow || (!selectedVariant && variants.length > 0) || !inStock ? 'bg-gray-400 cursor-not-allowed text-white' : 'bg-black text-white hover:bg-gray-800'}`}>
             {buyingNow ? <><Loader2 size={20} className="animate-spin" /><span>Đang xử lý...</span></> : 'Mua Ngay'}
           </button>
 

@@ -146,7 +146,7 @@ const AccountSettingsPage = () => {
                             <h2 className="font-bold text-lg">{user?.hoTen || 'Người dùng'}</h2>
                             <p className="text-gray-500 text-sm">{user?.email || user?.tenDangNhap}</p>
                             <span className="inline-block mt-2 px-3 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                                {user?.vaiTro || 'Khách hàng'}
+                                {user?.vaiTro?.tenVaiTro || user?.vaiTro || 'Khách hàng'}
                             </span>
                         </div>
 
@@ -404,7 +404,7 @@ const AccountSettingsPage = () => {
                             </div>
                             <div>
                                 <p className="text-gray-500">Vai trò</p>
-                                <p className="font-medium">{user?.vaiTro || 'Khách hàng'}</p>
+                                <p className="font-medium">{user?.vaiTro?.tenVaiTro || user?.vaiTro || 'Khách hàng'}</p>
                             </div>
                             <div>
                                 <p className="text-gray-500">Trạng thái</p>

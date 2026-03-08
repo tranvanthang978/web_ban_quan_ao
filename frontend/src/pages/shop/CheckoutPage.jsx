@@ -14,6 +14,7 @@ import {
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import orderApi from '../../api/orderApi';
+import paymentApi from '../../api/paymentApi';
 import BankingQRCode from '../../components/BankingQRCode';
 
 const CheckoutPage = () => {
@@ -94,11 +95,36 @@ const CheckoutPage = () => {
 
     try {
       setLoading(true);
+      
+      // Xử lý thanh toán VNPay
+      if (form.phuongThucThanhToan === 'VNPay') {
+        const paymentData = {
+          orderType: 'billpayment',
+          amount: subTotal,
+          orderDescription: `Thanh toan don hang ${buyNowData ? 'mua ngay' : 'gio hang'}`,
+          name: form.hoTen
+        };
+        
+        const paymentResponse = await paymentApi.createVnPayUrl(paymentData);
+        
+        if (paymentResponse.success) {
+          // Lưu thông tin đơn hàng vào localStorage để xử lý sau khi callback
+          localStorage.setItem('pendingOrder', JSON.stringify({
+            form,
+            buyNowData,
+            cartItems
+          }));
+          
+          // Redirect đến VNPay
+          window.location.href = paymentResponse.data;
+          return;
+        }
+      }
+      
+      // Xử lý thanh toán COD và Banking như cũ
       let response;
 
-      // --- XỬ LÝ GỌI API ---
       if (buyNowData) {
-        // TRƯỜNG HỢP MUA NGAY: Gọi API checkout-direct
         response = await orderApi.checkoutDirect({
           diaChiGiaoHang: form.diaChiGiaoHang,
           phuongThucThanhToan: form.phuongThucThanhToan,
@@ -109,29 +135,23 @@ const CheckoutPage = () => {
           }))
         });
       } else {
-        // TRƯỜNG HỢP GIỎ HÀNG BÌNH THƯỜNG
         response = await orderApi.checkout(form.diaChiGiaoHang, form.phuongThucThanhToan);
       }
 
       if (response.success) {
         const donHangId = response.data?.donHangId;
         
-        // Thanh toán COD hoặc Banking - hiển thị thành công
         if (form.phuongThucThanhToan === 'Banking') {
-          // Hiển thị QR Code cho Banking
           setShowBankingQR(true);
           setOrderId(donHangId || 'MỚI');
           
-          // CHỈ làm sạch giỏ hàng nếu đây là thanh toán giỏ hàng
           if (!buyNowData) {
             await refreshCart();
           }
         } else {
-          // COD - hiển thị thành công ngay
           setOrderSuccess(true);
           setOrderId(donHangId || 'MỚI');
           
-          // CHỈ làm sạch giỏ hàng nếu đây là thanh toán giỏ hàng
           if (!buyNowData) {
             await refreshCart();
           }
@@ -267,6 +287,14 @@ const CheckoutPage = () => {
                     <p className="text-sm text-gray-500">Quét mã QR hoặc chuyển khoản ngân hàng.</p>
                   </div>
                 </label>
+
+                <label className={`flex items-start gap-4 p-5 border rounded-xl cursor-pointer transition ${form.phuongThucThanhToan === 'VNPay' ? 'border-red-500 bg-red-50/50' : 'hover:border-gray-300'}`}>
+                  <input type="radio" name="phuongThucThanhToan" value="VNPay" checked={form.phuongThucThanhToan === 'VNPay'} onChange={handleChange} className="mt-1 w-5 h-5 text-red-600 focus:ring-red-500" />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1"><CreditCard size={20} className="text-gray-700" /><span className="font-bold text-gray-900">Thanh toán VNPay</span></div>
+                    <p className="text-sm text-gray-500">Thanh toán qua cổng VNPay (ATM, Visa, MasterCard, QR Code).</p>
+                  </div>
+                </label>
               </div>
             </div>
           </div>
@@ -292,8 +320,8 @@ const CheckoutPage = () => {
                   const quantity = item.soLuong || 1;
                   const totalPrice = unitPrice * quantity;
                   
-                  const color = item.mauSac || detail.mauSac || detail.MauSac || "Tiêu chuẩn";
-                  const size = item.size || detail.size || detail.Size || detail.KichThuoc || "Freesize";
+                  const color = item.mauSac || detail.mauSac || detail.MauSac || '';
+                  const size = item.size || detail.size || detail.Size || detail.KichThuoc || '';
 
                   return (
                     <div key={item.gioHangChiTietId || Math.random()} className="flex gap-4 py-4 border-b border-gray-100 last:border-0">
@@ -314,9 +342,14 @@ const CheckoutPage = () => {
                           <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-1" title={name}>
                             {name}
                           </h3>
-                          <p className="text-xs text-gray-500">
-                            {color} | {size}
-                          </p>
+                          {(color && color.trim() && color !== 'Mặc định') || (size && size.trim() && size !== 'Mặc định') ? (
+                            <p className="text-xs text-gray-500">
+                              {[
+                                color && color.trim() && color !== 'Mặc định' ? color : null,
+                                size && size.trim() && size !== 'Mặc định' ? size : null
+                              ].filter(Boolean).join(' | ')}
+                            </p>
+                          ) : null}
                         </div>
 
                         {/* Bên phải: Giá & Số lượng (Căn phải) */}

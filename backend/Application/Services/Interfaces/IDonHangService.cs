@@ -22,8 +22,8 @@ namespace Application.Services.Interfaces
         Task<(IEnumerable<DonHang> Items, int TotalCount)> GetDonHangsPagedByTrangThaiAsync(
             string trangThai, int pageNumber, int pageSize);
         Task<DonHang> CreateAsync(DonHang donHang);
-        Task<DonHang> CreateFromGioHangAsync(int nguoiDungId, string diaChiGiaoHang);
-        Task<DonHang> CreateDirectAsync(int nguoiDungId, string diaChiGiaoHang, List<(int SanPhamChiTietId, int SoLuong, decimal DonGia)> items);
+        Task<DonHang> CreateFromGioHangAsync(int nguoiDungId, string diaChiGiaoHang, string phuongThucThanhToan = "COD");
+        Task<DonHang> CreateDirectAsync(int nguoiDungId, string diaChiGiaoHang, List<(int SanPhamChiTietId, int SoLuong, decimal DonGia)> items, string phuongThucThanhToan = "COD");
         Task<DonHang?> UpdateAsync(int id, DonHang donHang);
         Task<bool> UpdateTrangThaiAsync(int id, string trangThai);
         Task<bool> DeleteAsync(int id);

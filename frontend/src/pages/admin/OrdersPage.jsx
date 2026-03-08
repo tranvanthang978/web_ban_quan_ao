@@ -182,7 +182,7 @@ const OrdersPage = () => {
                                                                 to={`/admin/orders/${order.donHangId}`}
                                                                 className="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition font-medium"
                                                             >
-                                                                View details
+                                                                Xem chi tiết
                                                             </Link>
                                                         </div>
                                                     </td>

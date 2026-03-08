@@ -2,6 +2,7 @@ using Application.Services.Interfaces;
 using Domain.Entities;
 using Domain.Interfaces;
 using System;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -80,7 +81,7 @@ namespace Application.Services
             return donHang;
         }
 
-        public async Task<DonHang> CreateFromGioHangAsync(int nguoiDungId, string diaChiGiaoHang)
+        public async Task<DonHang> CreateFromGioHangAsync(int nguoiDungId, string diaChiGiaoHang, string phuongThucThanhToan = "COD")
         {
             await _unitOfWork.BeginTransactionAsync();
             try
@@ -92,9 +93,12 @@ namespace Application.Services
                     throw new InvalidOperationException("Giỏ hàng trống");
                 }
 
+                // Lưu danh sách chi tiết giỏ hàng để dùng xuyên suốt (tránh re-query gây duplicate tracking)
+                var gioHangChiTietList = gioHang.GioHangChiTiets.ToList();
+
                 // Tính tổng tiền
                 decimal tongTien = 0;
-                foreach (var chiTiet in gioHang.GioHangChiTiets)
+                foreach (var chiTiet in gioHangChiTietList)
                 {
                     tongTien += chiTiet.SoLuong * chiTiet.SanPhamChiTiet.GiaBan;
                 }
@@ -113,7 +117,7 @@ namespace Application.Services
                 await _unitOfWork.SaveChangesAsync();
 
                 // Tạo chi tiết đơn hàng từ giỏ hàng
-                foreach (var gioHangChiTiet in gioHang.GioHangChiTiets)
+                foreach (var gioHangChiTiet in gioHangChiTietList)
                 {
                     var donHangChiTiet = new DonHangChiTiet
                     {
@@ -125,21 +129,33 @@ namespace Application.Services
 
                     await _unitOfWork.DonHangChiTiet.AddAsync(donHangChiTiet);
 
-                    // Giảm số lượng tồn kho
-                    var sanPhamChiTiet = await _unitOfWork.SanPhamChiTiet.GetByIdAsync(gioHangChiTiet.SanPhamChiTietId);
-                    if (sanPhamChiTiet != null)
-                    {
-                        sanPhamChiTiet.SoLuongTon -= gioHangChiTiet.SoLuong;
-                        _unitOfWork.SanPhamChiTiet.Update(sanPhamChiTiet);
-                    }
+                    // Giảm số lượng tồn kho — dùng trực tiếp entity đã loaded (không re-query)
+                    // KHÔNG gọi Update() vì entity đã được EF track qua Include — chỉ cần sửa property
+                    var sanPhamChiTiet = gioHangChiTiet.SanPhamChiTiet;
+                    sanPhamChiTiet.SoLuongTon -= gioHangChiTiet.SoLuong;
                 }
 
-                // Xóa giỏ hàng
-                await _unitOfWork.GioHangChiTiet.RemoveAllByGioHangAsync(gioHang.GioHangId);
-                await _unitOfWork.SaveChangesAsync();
+                // Xóa giỏ hàng — dùng trực tiếp danh sách đã loaded (không re-query)
+                _unitOfWork.GioHangChiTiet.RemoveRange(gioHangChiTietList);
 
+                // Tạo thanh toán trong cùng transaction (tránh concurrency exception)
+                var thanhToan = new ThanhToan
+                {
+                    DonHangId = donHang.DonHangId,
+                    PhuongThuc = phuongThucThanhToan,
+                    TrangThai = "ChuaThanhToan",
+                    NgayThanhToan = null
+                };
+                await _unitOfWork.ThanhToan.AddAsync(thanhToan);
+
+                await _unitOfWork.SaveChangesAsync();
                 await _unitOfWork.CommitTransactionAsync();
                 return donHang;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                throw new InvalidOperationException("Dữ liệu đã được thay đổi bởi một giao dịch khác (tồn kho/giỏ hàng). Vui lòng tải lại và thử lại.");
             }
             catch
             {
@@ -148,7 +164,7 @@ namespace Application.Services
             }
         }
 
-        public async Task<DonHang> CreateDirectAsync(int nguoiDungId, string diaChiGiaoHang, List<(int SanPhamChiTietId, int SoLuong, decimal DonGia)> items)
+        public async Task<DonHang> CreateDirectAsync(int nguoiDungId, string diaChiGiaoHang, List<(int SanPhamChiTietId, int SoLuong, decimal DonGia)> items, string phuongThucThanhToan = "COD")
         {
             await _unitOfWork.BeginTransactionAsync();
             try
@@ -200,13 +216,28 @@ namespace Application.Services
                     await _unitOfWork.DonHangChiTiet.AddAsync(donHangChiTiet);
 
                     // Giảm số lượng tồn kho
+                    // KHÔNG gọi Update() vì entity đã được EF track qua FindAsync — chỉ cần sửa property
                     sanPhamChiTiet.SoLuongTon -= item.SoLuong;
-                    _unitOfWork.SanPhamChiTiet.Update(sanPhamChiTiet);
                 }
+
+                // Tạo thanh toán trong cùng transaction (tránh concurrency exception)
+                var thanhToan = new ThanhToan
+                {
+                    DonHangId = donHang.DonHangId,
+                    PhuongThuc = phuongThucThanhToan,
+                    TrangThai = "ChuaThanhToan",
+                    NgayThanhToan = null
+                };
+                await _unitOfWork.ThanhToan.AddAsync(thanhToan);
 
                 await _unitOfWork.SaveChangesAsync();
                 await _unitOfWork.CommitTransactionAsync();
                 return donHang;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await _unitOfWork.RollbackTransactionAsync();
+                throw new InvalidOperationException("Dữ liệu đã được thay đổi bởi một giao dịch khác (tồn kho). Vui lòng tải lại và thử lại.");
             }
             catch
             {

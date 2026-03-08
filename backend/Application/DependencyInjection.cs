@@ -28,6 +28,8 @@ namespace Application
             services.AddScoped<IDonHangChiTietService, DonHangChiTietService>();
             services.AddScoped<IThanhToanService, ThanhToanService>();
             services.AddScoped<IYeuThichService, YeuThichService>();
+            services.AddScoped<IChatService, ChatService>();
+            services.AddScoped<IVnPayService, VnPayService>();
 
             return services;
         }

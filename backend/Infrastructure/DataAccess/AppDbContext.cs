@@ -23,6 +23,8 @@ namespace Infrastructure.DataAccess
         public DbSet<DonHangChiTiet> DonHangChiTiet { get; set; }
         public DbSet<ThanhToan> ThanhToan { get; set; }
         public DbSet<YeuThich> YeuThich { get; set; }
+        public DbSet<ChatRoom> ChatRooms { get; set; }
+        public DbSet<ChatMessage> ChatMessages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

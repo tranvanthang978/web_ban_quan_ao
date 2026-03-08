@@ -20,10 +20,15 @@ export const AuthProvider = ({ children }) => {
         const storedUser = localStorage.getItem('user');
         const token = localStorage.getItem('token');
 
+        console.log('AuthContext - Initializing:', { storedUser: !!storedUser, token: !!token });
+
         if (storedUser && token) {
             try {
-                setUser(JSON.parse(storedUser));
-            } catch {
+                const parsedUser = JSON.parse(storedUser);
+                console.log('AuthContext - Parsed user:', parsedUser);
+                setUser(parsedUser);
+            } catch (error) {
+                console.error('AuthContext - Error parsing stored user:', error);
                 localStorage.removeItem('user');
                 localStorage.removeItem('token');
             }
@@ -68,7 +73,9 @@ export const AuthProvider = ({ children }) => {
                     hoTen: rawUser.hoTen,
                     email: rawUser.email,
                     avatar: rawUser.avatar,
-                    vaiTro: finalRole, // <-- Đã xử lý chuẩn
+                    vaiTro: {
+                        tenVaiTro: finalRole
+                    }
                 };
 
                 localStorage.setItem('user', JSON.stringify(userData));
@@ -103,10 +110,12 @@ export const AuthProvider = ({ children }) => {
 
     // Các biến tiện ích
     const isAuthenticated = !!user && !!localStorage.getItem('token');
-    const isAdmin = user?.vaiTro === 'Admin'; // Check đúng chữ Admin
+    const isAdmin = user?.vaiTro?.tenVaiTro === 'Admin' || user?.vaiTro === 'Admin'; // Support both formats
+    const token = localStorage.getItem('token'); // Thêm token
 
     const value = {
         user,
+        token, // Thêm token vào value
         loading,
         isAuthenticated,
         isAdmin,

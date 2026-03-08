@@ -11,7 +11,8 @@ import {
     Menu,
     X,
     ChevronDown,
-    Bell
+    Bell,
+    MessageCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -33,6 +34,7 @@ const AdminLayout = () => {
         { path: '/admin/products', icon: Package, label: 'Sản phẩm' },
         { path: '/admin/orders', icon: ShoppingCart, label: 'Đơn hàng' },
         { path: '/admin/users', icon: Users, label: 'Người dùng' },
+        { path: '/admin/chat', icon: MessageCircle, label: 'Chat' },
     ];
 
     const isActive = (path, exact = false) => {
@@ -140,8 +142,8 @@ const AdminLayout = () => {
 
             {/* Main content */}
             <div className={`flex-1 transition-all duration-300 ${sidebarOpen ? 'md:ml-64' : 'md:ml-20'}`}>
-                {/* Top header */}
-                <header className="h-16 bg-white shadow-sm flex items-center justify-between px-4 md:px-6">
+                {/* Top header - Fixed */}
+                <header className="h-16 bg-white shadow-sm flex items-center justify-between px-4 md:px-6 sticky top-0 z-10">
                     <div className="flex items-center gap-4">
                         <button
                             onClick={() => setMobileMenuOpen(true)}
@@ -168,7 +170,7 @@ const AdminLayout = () => {
                             </div>
                             <div className="hidden sm:block">
                                 <p className="text-sm font-medium text-gray-800">{user?.hoTen || 'Admin'}</p>
-                                <p className="text-xs text-gray-500">{user?.vaiTro || 'Administrator'}</p>
+                                <p className="text-xs text-gray-500">{user?.vaiTro?.tenVaiTro || user?.vaiTro || 'Administrator'}</p>
                             </div>
                             <ChevronDown size={16} className="text-gray-400 hidden sm:block" />
                         </div>

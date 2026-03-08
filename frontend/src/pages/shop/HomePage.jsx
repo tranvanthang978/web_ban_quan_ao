@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Heart, Loader2, ShoppingCart } from 'lucide-react';
+import { toast } from 'react-toastify';
 import productApi from '../../api/productApi';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -17,7 +18,6 @@ const HomePage = () => {
       try {
         setLoading(true);
         const response = await productApi.getActive();
-        // Response có cấu trúc { success, data, message }
         if (response.success) {
           setProducts(response.data || []);
         }
@@ -36,6 +36,34 @@ const HomePage = () => {
     return new Intl.NumberFormat('vi-VN').format(price) + ' đ';
   };
 
+  const handleAddToCart = async (product) => {
+    try {
+      const productDetail = await productApi.getById(product.sanPhamId);
+      if (productDetail.success && productDetail.data) {
+        const variants = productDetail.data.sanPhamChiTiets || [];
+        
+        if (variants.length === 0) {
+          toast.warning('Vui lòng vào trang chi tiết sản phẩm để thêm vào giỏ hàng!');
+          return;
+        }
+        
+        const availableVariant = variants.find(v => v.soLuongTon > 0);
+        if (!availableVariant) {
+          toast.error('Sản phẩm đã hết hàng!');
+          return;
+        }
+        
+        const success = await addToCart(availableVariant.sanPhamChiTietId, 1);
+        if (success) {
+          toast.success(`Đã thêm ${product.tenSanPham} vào giỏ hàng!`);
+        }
+      }
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      toast.error('Không thể thêm vào giỏ hàng. Vui lòng thử lại!');
+    }
+  };
+
   const getProductImage = (product) => {
     if (product.hinhAnh && product.hinhAnh.startsWith('http')) {
       return product.hinhAnh;
@@ -43,34 +71,29 @@ const HomePage = () => {
     return `/images/products/${product.sanPhamId}.jpg`;
   };
 
-  // --- PHẦN ĐÃ SỬA: Link khớp chính xác với tên trong ảnh bộ lọc ---
   const categories = [
     {
       id: 1,
       title: "Thời Trang Nam",
       image: "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?q=80&w=1976&auto=format&fit=crop",
-      // Trong ảnh là "Quần nam", "Áo nam" (chữ n thường)
       link: "/shop?categories=Quần nam,Áo nam" 
     },
     {
       id: 2,
       title: "Thời Trang Nữ",
       image: "https://images.unsplash.com/photo-1525845859779-54d477ff291f?q=80&w=1974&auto=format&fit=crop",
-      // Trong ảnh là "Quần nữ", "Áo nữ" (chữ n thường)
       link: "/shop?categories=Quần nữ,Áo nữ"
     },
     {
       id: 3,
       title: "Phụ Kiện",
       image: "https://images.unsplash.com/photo-1511556820780-d912e42b4980?q=80&w=1974&auto=format&fit=crop",
-      // Trong ảnh là "Phụ kiện" (chữ k thường) -> Phải ghi y hệt
       link: "/shop?categories=Phụ kiện"
     }
   ];
 
   return (
     <div>
-      {/* 1. HERO SECTION */}
       <section className="relative h-[600px] flex items-center">
         <div className="absolute inset-0 z-0">
           <img
@@ -94,7 +117,6 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* 2. CATEGORIES SECTION */}
       <section className="py-10 md:py-16">
         <div className="w-[90%] mx-auto px-4"> 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -122,7 +144,6 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* 3. TRENDING SECTION */}
       <section className="py-10 bg-gray-50">
         <div className="w-[90%] mx-auto px-4">
           <div className="flex justify-between items-end mb-10">
@@ -148,7 +169,6 @@ const HomePage = () => {
                         e.target.src = '/images/no-image.png'; 
                       }}
                     />
-                    {/* Nút yêu thích */}
                     <button
                       onClick={(e) => {
                         e.preventDefault();
@@ -172,7 +192,7 @@ const HomePage = () => {
                       <span className="text-red-600 font-bold text-xl">{formatPrice(product.gia)}</span>
                       <button 
                         className="p-2 bg-gray-100 rounded-full hover:bg-red-600 hover:text-white transition"
-                        onClick={() => addToCart(product)}
+                        onClick={() => handleAddToCart(product)}
                       >
                         <ShoppingCart size={18} />
                       </button>
@@ -184,7 +204,6 @@ const HomePage = () => {
           )}
         </div>
       </section>
-      
     </div>
   );
 };

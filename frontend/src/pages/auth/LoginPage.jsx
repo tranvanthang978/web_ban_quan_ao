@@ -54,7 +54,7 @@ const LoginPage = () => {
       toast.success("Đăng nhập thành công!");
 
       // Redirect dựa trên vai trò
-      if (userData.vaiTro === 'Admin') {
+      if (userData.vaiTro?.tenVaiTro === 'Admin' || userData.vaiTro === 'Admin') {
         navigate('/admin');
       } else {
         navigate('/');
