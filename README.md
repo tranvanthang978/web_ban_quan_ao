@@ -2,19 +2,7 @@
 
 Ứng dụng web fullstack quản lý cửa hàng thời trang với giao diện hiện đại, hỗ trợ mua sắm trực tuyến và quản trị hệ thống.
 
-## 📋 Mục lục
-
-- [Tính năng](#-tính-năng)
-- [Công nghệ sử dụng](#-công-nghệ-sử-dụng)
-- [Yêu cầu hệ thống](#-yêu-cầu-hệ-thống)
-- [Cài đặt](#-cài-đặt)
-- [Cấu hình](#-cấu-hình)
-- [Chạy ứng dụng](#-chạy-ứng-dụng)
-- [API Documentation](#-api-documentation)
-- [Cấu trúc dự án](#-cấu-trúc-dự-án)
-- [Tài khoản mặc định](#-tài-khoản-mặc-định)
-
-## ✨ Tính năng
+## 1. Tính năng
 
 ### Khách hàng
 - 🔐 Đăng ký, đăng nhập, quản lý tài khoản
@@ -24,9 +12,10 @@
 - ❤️ Danh sách yêu thích
 - 📝 Đặt hàng và theo dõi trạng thái đơn hàng
 - 👤 Quản lý thông tin cá nhân, đổi mật khẩu
-- 📍 Quản lý địa chỉ giao hàng
+- 📍 Thanh toán VNPAY
+- 💬 Chat real-time giữa người dùng và admin
 
-### Quản trị viên
+### 2. Quản trị viên
 - 📊 Dashboard với biểu đồ thống kê (doanh thu, đơn hàng, trạng thái)
 - 📈 Xuất báo cáo PDF và Excel
 - 👥 Quản lý người dùng (thêm, sửa, xóa, phân quyền)
@@ -35,15 +24,10 @@
 - 🚚 Quản lý đơn hàng và cập nhật trạng thái
 - 🔒 Phân quyền Admin/User
 
-## 🚀 Công nghệ sử dụng
+## 3. Công nghệ sử dụng
 
 ### Frontend
 - **React 19** - UI Library
-- **Vite** - Build tool
-- **React Router DOM** - Routing
-- **Axios** - HTTP Client
-- **Tailwind CSS** - Styling
-- **Lucide React** - Icons
 - **React Toastify** - Notifications
 - **Recharts** - Charts & Visualization
 - **jsPDF** - PDF Export
@@ -57,164 +41,63 @@
 - **JWT Authentication** - Security
 - **Swagger/OpenAPI** - API Documentation
 
-### Architecture
-- **Clean Architecture** (Domain, Application, Infrastructure, WebAPI)
-- **Repository Pattern**
-- **Dependency Injection**
-- **CORS** enabled
+## 4. Cài đặt
 
-## 📦 Yêu cầu hệ thống
-
-- **Node.js** >= 18.x
-- **npm** hoặc **yarn**
-- **.NET SDK** 9.0.305 hoặc cao hơn
-- **SQL Server** 2019 hoặc cao hơn (hoặc SQL Server Express)
-- **Visual Studio 2022** hoặc **VS Code** (khuyến nghị)
-
-## 🔧 Cài đặt
-
-### 1. Clone repository
-
-```bash
-git clone <repository-url>
-cd clothing-store
-```
-
-### 2. Cài đặt Frontend
-
+1. Clone hoặc tải dự án này về máy cá nhân. Mở dự án trong Visual Studio ở thư mục Backend.
+2. Điều chỉnh lại thông tin : Chuỗi ConnecString, JwtSettingsKey và mã HashSecret.
+3. Nhấp chuột phải vào project WebAPIs trong cửa sổ Solution Explorer. Chọn "Set as Startup Project".
+4. Vào menu Tools -> NuGet Package Manager -> Package Manager Console. Ở góc trên của cửa sổ Console, mục Default project, trỏ xuống và chọn Infrastructure. Gõ lệnh sau: Update-Database và nhấn Enter
+5. Chạy dự án bằng nút Run của IDE để khởi chạy phần xử lý Backend.
+6. Mở dự án ở Visual Studio Code, sau đó mở CMD và gõ lệnh sau để khởi chạy phần xử lý Frontend.
 ```bash
 cd frontend
 npm install
-```
-
-### 3. Cài đặt Backend
-
-```bash
-cd backend
-dotnet restore
-```
-
-## ⚙️ Cấu hình
-
-### Frontend Configuration
-
-Tạo file `.env` trong thư mục `frontend/`:
-
-```env
-VITE_API_URL=https://localhost:7001/api
-```
-
-### Backend Configuration
-
-Cập nhật `appsettings.json` trong `backend/WebAPIs/`:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=YOUR_SERVER;Database=ClothingStoreDB;Trusted_Connection=True;TrustServerCertificate=True;"
-  },
-  "JwtSettings": {
-    "SecretKey": "your-super-secret-key-at-least-32-characters-long",
-    "Issuer": "ClothingStoreAPI",
-    "Audience": "ClothingStoreClient",
-    "ExpiryMinutes": 1440
-  }
-}
-```
-
-### Database Migration
-
-```bash
-cd backend/WebAPIs
-dotnet ef database update
-```
-
-Hoặc sử dụng Package Manager Console trong Visual Studio:
-
-```powershell
-Update-Database
-```
-
-## 🏃 Chạy ứng dụng
-
-### Chạy Backend
-
-```bash
-cd backend/WebAPIs
-dotnet run
-```
-
-Backend sẽ chạy tại: `https://localhost:7001`
-
-### Chạy Frontend
-
-```bash
-cd frontend
 npm run dev
 ```
+7. Truy cập theo địa chỉ mà màn hình CMD chỉ dẫn để bắt đầu sử dụng ứng dụng.
 
-Frontend sẽ chạy tại: `http://localhost:5173`
+## 5. Thông tin đăng nhập
+| Username | Password | Role |
+|---|---|---|
+| admin | 12345| Admin |
+| user1 | 12345 | User |
 
-### Chạy đồng thời (Development)
+## 6. Các endpoint chính:
 
-Mở 2 terminal:
-
-**Terminal 1 - Backend:**
-```bash
-cd backend/WebAPIs
-dotnet watch run
-```
-
-**Terminal 2 - Frontend:**
-```bash
-cd frontend
-npm run dev
-```
-
-## 📚 API Documentation
-
-Sau khi chạy backend, truy cập Swagger UI tại:
-
-```
-https://localhost:7001/swagger
-```
-
-### Các endpoint chính:
-
-#### Authentication
+### Authentication
 - `POST /api/Auth/Login` - Đăng nhập
 - `POST /api/Auth/Register` - Đăng ký
 - `POST /api/Auth/change-password` - Đổi mật khẩu
 
-#### Products
+### Products
 - `GET /api/v1/SanPham` - Lấy danh sách sản phẩm
 - `GET /api/v1/SanPham/{id}` - Chi tiết sản phẩm
 - `POST /api/v1/SanPham` - Tạo sản phẩm (Admin)
 - `PUT /api/v1/SanPham/{id}` - Cập nhật sản phẩm (Admin)
 - `DELETE /api/v1/SanPham/{id}` - Xóa sản phẩm (Admin)
 
-#### Categories
+### Categories
 - `GET /api/v1/DanhMuc` - Lấy danh sách danh mục
 - `POST /api/v1/DanhMuc` - Tạo danh mục (Admin)
 
-#### Cart
+### Cart
 - `GET /api/v1/GioHang/my-cart` - Lấy giỏ hàng
 - `POST /api/v1/GioHang/add` - Thêm vào giỏ
 - `PUT /api/v1/GioHang/{id}` - Cập nhật số lượng
 - `DELETE /api/v1/GioHang/{id}` - Xóa khỏi giỏ
 
-#### Orders
+### Orders
 - `GET /api/v1/DonHang` - Lấy danh sách đơn hàng
 - `POST /api/v1/DonHang` - Tạo đơn hàng
 - `PUT /api/v1/DonHang/{id}/status` - Cập nhật trạng thái (Admin)
 
-#### Users (Admin only)
+### Users (Admin only)
 - `GET /api/v1/NguoiDung` - Lấy danh sách người dùng
 - `POST /api/v1/NguoiDung` - Tạo người dùng
 - `PUT /api/v1/NguoiDung/{id}` - Cập nhật người dùng
 - `DELETE /api/v1/NguoiDung/{id}` - Xóa người dùng
 
-## 📁 Cấu trúc dự án
+## 7. Cấu trúc dự án
 
 ```
 clothing-store/
@@ -239,77 +122,58 @@ clothing-store/
 │       └── main.jsx        # Entry point
 └── README.md
 ```
+## 8. Giao diện sản phẩm
+### 8.1 Giao diện cho khách hàng
+#### Giao diện màn hình trang chủ
+<img width="1903" height="872" alt="image" src="https://github.com/user-attachments/assets/418f00bf-71f2-4cfb-a7a4-6d71d78534d7" />
 
-## 👤 Tài khoản mặc định
+#### Giao diện màn hình danh sách sản phẩm
+<img width="1902" height="869" alt="image" src="https://github.com/user-attachments/assets/e4cadcd7-5bda-43ed-9f84-1d716e5cea59" />
 
-Sau khi chạy migration, bạn có thể tạo tài khoản admin thông qua:
+#### Giao diện màn hình chi tiết sản phẩm
+<img width="1903" height="871" alt="image" src="https://github.com/user-attachments/assets/4c9e9084-4f27-47eb-957b-17a6238dc014" />
 
-1. Đăng ký tài khoản mới qua giao diện
-2. Cập nhật role trong database:
+#### Giao diện màn hình đăng ký, đăng nhập
+<img width="1919" height="867" alt="image" src="https://github.com/user-attachments/assets/19876eb1-a4cb-4ab1-bdec-83ddf1c77c5f" />
+<img width="1918" height="866" alt="image" src="https://github.com/user-attachments/assets/ae0f7ed8-384f-442b-91f8-95f80def7d8c" />
 
-```sql
-UPDATE NguoiDung 
-SET VaiTro = 'Admin' 
-WHERE Email = 'your-email@example.com'
-```
+#### Giao diện màn hình giỏ hàng
+<img width="1899" height="873" alt="image" src="https://github.com/user-attachments/assets/bc6b9255-430f-472f-a7e9-4c7964365ca5" />
 
-Hoặc sử dụng Swagger để tạo user với role Admin.
+#### Giao diện màn hình thanh toán 
+<img width="1900" height="870" alt="image" src="https://github.com/user-attachments/assets/90a9729d-ecf4-44ad-af95-b6c020ffffe0" />
 
-## 🔒 Bảo mật
+#### Sản phẩm yêu thích
+<img width="1896" height="868" alt="image" src="https://github.com/user-attachments/assets/8994344e-7c94-4ae9-a2e1-677df345a035" />
 
-- JWT Token authentication
-- Password hashing
-- Role-based authorization (Admin/User)
-- CORS configuration
-- HTTPS enforced in production
+## 8.2 Giao diện người quản trị
+#### Giao diện Dashboard
+<img width="1902" height="865" alt="image" src="https://github.com/user-attachments/assets/2eb6b47e-3d1d-4ab9-87e9-2c87cd8997dd" />
 
-## 📝 Ghi chú
+#### Giao diên quản lý danh mục 
+<img width="1919" height="867" alt="image" src="https://github.com/user-attachments/assets/aafbd4ab-64e0-4e2a-83c0-7b608e3bef67" />
 
-### CORS Configuration
-Backend đã được cấu hình CORS cho phép:
-- `http://localhost:5173` (Vite default)
-- `http://localhost:5174` (Vite alternative)
+#### Giao diện quản lý sản phẩm
+<img width="1899" height="871" alt="image" src="https://github.com/user-attachments/assets/fdbaca93-ed32-4241-b4e4-23c74f74a007" />
 
-Nếu frontend chạy ở port khác, cập nhật trong `backend/WebAPIs/Program.cs`
+#### Giao diện quản lý biến thể
+<img width="1900" height="870" alt="image" src="https://github.com/user-attachments/assets/8a011b26-5b7d-424d-b25f-d700ed40b71d" />
 
-### Database Connection
-Đảm bảo SQL Server đang chạy và connection string đúng trong `appsettings.json`
+#### Giao diện quản lý đơn hàng
+<img width="1900" height="868" alt="image" src="https://github.com/user-attachments/assets/15eb0825-99ad-4970-bd29-288947b185e7" />
 
-### Port Conflicts
-- Backend: 7001 (HTTPS), 5000 (HTTP)
-- Frontend: 5173
+#### Giao diện quản lý người dùng
+<img width="1899" height="870" alt="image" src="https://github.com/user-attachments/assets/6d3265d6-1e1a-4da3-87a0-5a061ddbcadb" />
 
-Nếu port bị conflict, có thể thay đổi trong:
-- Backend: `launchSettings.json`
-- Frontend: `vite.config.js`
+#### Giao diện chat 
+<img width="1902" height="867" alt="image" src="https://github.com/user-attachments/assets/a937d47c-6aba-4384-8383-561d167298be" />
 
-## 🐛 Troubleshooting
 
-### Lỗi CORS
-- Kiểm tra URL trong `.env` của frontend
-- Kiểm tra CORS policy trong `Program.cs`
 
-### Lỗi Database
-- Kiểm tra connection string
-- Chạy lại migration: `dotnet ef database update`
 
-### Lỗi JWT
-- Kiểm tra SecretKey trong `appsettings.json` (phải >= 32 ký tự)
-- Kiểm tra token expiry
 
-### Lỗi 401 Unauthorized
-- Đảm bảo đã đăng nhập
-- Kiểm tra token trong localStorage
-- Kiểm tra role của user (Admin/User)
 
-## 📄 License
 
-This project is licensed under the MIT License.
 
-## 👨‍💻 Developer
 
-Developed with ❤️ using React & .NET
 
----
-
-**Happy Coding! 🚀**
