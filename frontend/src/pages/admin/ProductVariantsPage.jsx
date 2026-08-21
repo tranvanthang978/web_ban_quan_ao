@@ -60,7 +60,7 @@ const ProductVariantsPage = () => {
                     toast.error('Không tìm thấy sản phẩm');
                     navigate('/admin/products');
                 }
-            } catch (error) {
+            } catch {
                 toast.error('Không thể tải thông tin sản phẩm');
                 navigate('/admin/products');
             } finally {
@@ -207,7 +207,7 @@ const ProductVariantsPage = () => {
                 setVariants(prev => prev.filter(v => v.sanPhamChiTietId !== deleteId));
                 setDeleteId(null);
             }
-        } catch (error) {
+        } catch {
             toast.error('Không thể xóa biến thể');
         } finally {
             setDeleting(false);

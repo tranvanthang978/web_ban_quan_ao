@@ -3,7 +3,6 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Heart, ShoppingCart, Filter, ChevronDown, Grid, List, Loader2 } from 'lucide-react';
 import productApi from '../../api/productApi';
 import categoryApi from '../../api/categoryApi';
-import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import Breadcrumb from '../../components/Breadcrumb';
 
@@ -34,7 +33,7 @@ const ProductListPage = () => {
   }, [categoryParam, categoriesParam]);
   
   const [selectedCategoryIds, setSelectedCategoryIds] = useState([]);
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+  const [searchQuery] = useState(searchParams.get('search') || '');
   const [priceRange, setPriceRange] = useState([0, 5000000]);
   const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState('grid');

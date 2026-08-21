@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import chatApi from '../../api/chatApi';
 import signalRService from '../../services/signalRService';
@@ -24,6 +24,8 @@ const ChatDashboardPage = () => {
     return () => {
       disconnectSignalR();
     };
+  // Kết nối lại chỉ khi danh tính hoặc token thay đổi.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, token]);
 
   useEffect(() => {

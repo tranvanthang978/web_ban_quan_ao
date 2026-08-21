@@ -13,10 +13,13 @@ namespace Application.Services
     public class VnPayService : IVnPayService
     {
         private readonly IConfiguration _configuration;
+        private readonly string _hashSecret;
 
         public VnPayService(IConfiguration configuration)
         {
             _configuration = configuration;
+            _hashSecret = configuration["Vnpay:HashSecret"]
+                ?? throw new InvalidOperationException("Vnpay:HashSecret is not configured.");
         }
 
         public string CreatePaymentUrl(PaymentInformationModel model, HttpContext context)
@@ -43,12 +46,10 @@ namespace Application.Services
 
             var paymentUrl = pay.CreateRequestUrl(
                 _configuration["Vnpay:BaseUrl"] ?? "", 
-                _configuration["Vnpay:HashSecret"] ?? ""
+                _hashSecret
             );
 
-            // Log để debug
             Console.WriteLine($"TmnCode: {_configuration["Vnpay:TmnCode"]}");
-            Console.WriteLine($"HashSecret: {_configuration["Vnpay:HashSecret"]}");
             Console.WriteLine($"Payment URL: {paymentUrl}");
 
             return paymentUrl;
@@ -57,7 +58,7 @@ namespace Application.Services
         public PaymentResponseModel PaymentExecute(IQueryCollection collections)
         {
             var pay = new VnPayLibrary();
-            var response = pay.GetFullResponseData(collections, _configuration["Vnpay:HashSecret"] ?? "");
+            var response = pay.GetFullResponseData(collections, _hashSecret);
 
             return response;
         }

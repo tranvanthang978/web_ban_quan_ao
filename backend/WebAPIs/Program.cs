@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using WebAPIs.Data;
 using WebAPIs.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,7 +33,20 @@ builder.Services.AddSignalR();
 
 // Add Authentication with JWT Bearer
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+var jwtKey = jwtSettings["Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JwtSettings:Key is missing or too short. Configure it through an environment variable or user secrets.");
+}
+
+if (string.IsNullOrWhiteSpace(builder.Configuration["Vnpay:HashSecret"]))
+{
+    throw new InvalidOperationException(
+        "Vnpay:HashSecret is missing. Configure it through an environment variable or user secrets.");
+}
+
+var key = Encoding.UTF8.GetBytes(jwtKey);
 
 builder.Services.AddAuthentication(options =>
 {
@@ -109,6 +123,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+await DbInitializer.SeedDefaultAccountsAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

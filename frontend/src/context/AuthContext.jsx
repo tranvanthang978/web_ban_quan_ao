@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState } from 'react';
 import authApi from '../api/authApi';
 
 const AuthContext = createContext(null);
@@ -12,11 +12,7 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
-
-    // Kiểm tra token khi khởi tạo (F5 trang web)
-    useEffect(() => {
+    const [user, setUser] = useState(() => {
         const storedUser = localStorage.getItem('user');
         const token = localStorage.getItem('token');
 
@@ -26,15 +22,16 @@ export const AuthProvider = ({ children }) => {
             try {
                 const parsedUser = JSON.parse(storedUser);
                 console.log('AuthContext - Parsed user:', parsedUser);
-                setUser(parsedUser);
+                return parsedUser;
             } catch (error) {
                 console.error('AuthContext - Error parsing stored user:', error);
                 localStorage.removeItem('user');
                 localStorage.removeItem('token');
             }
         }
-        setLoading(false);
-    }, []);
+        return null;
+    });
+    const loading = false;
 
     // --- ĐĂNG NHẬP (Đã cập nhật logic thông minh hơn) ---
     const login = async (credentials) => {

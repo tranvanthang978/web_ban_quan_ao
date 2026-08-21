@@ -43,31 +43,66 @@
 
 ## 4. Cài đặt
 
-1. Clone hoặc tải dự án này về máy cá nhân. Mở dự án trong Visual Studio ở thư mục Backend.
-2. Điều chỉnh lại thông tin : Chuỗi ConnecString, JwtSettingsKey và mã HashSecret.
-3. Nhấp chuột phải vào project WebAPIs trong cửa sổ Solution Explorer. Chọn "Set as Startup Project".
-4. Vào menu Tools -> NuGet Package Manager -> Package Manager Console. Ở góc trên của cửa sổ Console, mục Default project, trỏ xuống và chọn Infrastructure. Gõ lệnh sau: Update-Database và nhấn Enter
-5. Chạy dự án bằng nút Run của IDE để khởi chạy phần xử lý Backend.
-6. Mở dự án ở Visual Studio Code, sau đó mở CMD và gõ lệnh sau để khởi chạy phần xử lý Frontend.
+### Chạy bằng Docker
+
+Yêu cầu: Docker Desktop đang chạy.
+
+1. Sao chép `.env.example` thành `.env` ở thư mục gốc.
+2. Thay các giá trị mẫu của `MSSQL_SA_PASSWORD`, `JWT_KEY` và `VNPAY_HASH_SECRET` trong `.env`.
+3. Khởi động toàn bộ frontend, backend và SQL Server:
+
+```bash
+docker compose up --build
+```
+
+Sau khi khởi động:
+
+- Frontend: `http://localhost:5173`
+- Backend/Swagger: `http://localhost:5281`
+
+Database migration và tài khoản mặc định được tạo tự động khi backend khởi động.
+
+### Chạy trực tiếp trên máy
+
+Yêu cầu: .NET SDK `9.0.305`, Node.js và SQL Server.
+
+1. Sao chép `backend/WebAPIs/appsettings.Development.example.json` thành `backend/WebAPIs/appsettings.Development.json`.
+2. Điền JWT key và VNPay HashSecret thật vào file Development. File này đã được Git bỏ qua và không được commit.
+3. Cập nhật `ConnectionStrings:DefaultConnection` theo SQL Server trên máy.
+4. Chạy backend:
+
+```bash
+cd backend/WebAPIs
+dotnet run
+```
+
+5. Mở terminal khác và chạy frontend:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-7. Truy cập theo địa chỉ mà màn hình CMD chỉ dẫn để bắt đầu sử dụng ứng dụng.
+
+Sau khi `npm install`, Husky sẽ tự kiểm tra ESLint và build frontend trước mỗi commit. Có thể kiểm tra thủ công bằng:
+
+```bash
+npm run lint
+npm run build
+```
 
 ## 5. Thông tin đăng nhập
 | Username | Password | Role |
 |---|---|---|
 | admin | 12345| Admin |
-| user1 | 12345 | User |
+| user | 12345 | User |
 
 ## 6. Các endpoint chính:
 
 ### Authentication
-- `POST /api/Auth/Login` - Đăng nhập
-- `POST /api/Auth/Register` - Đăng ký
-- `POST /api/Auth/change-password` - Đổi mật khẩu
+- `POST /api/v1/Auth/login` - Đăng nhập
+- `POST /api/v1/Auth/register` - Đăng ký
+- `POST /api/v1/Auth/change-password` - Đổi mật khẩu
 
 ### Products
 - `GET /api/v1/SanPham` - Lấy danh sách sản phẩm

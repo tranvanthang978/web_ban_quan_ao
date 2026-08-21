@@ -6,7 +6,6 @@ import {
     FolderTree,
     ShoppingCart,
     Users,
-    Settings,
     LogOut,
     Menu,
     X,

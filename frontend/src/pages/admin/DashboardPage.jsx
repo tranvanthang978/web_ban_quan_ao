@@ -97,7 +97,7 @@ const DashboardPage = () => {
                 };
 
                 orders.forEach(order => {
-                    if (statusCount.hasOwnProperty(order.trangThai)) {
+                    if (Object.prototype.hasOwnProperty.call(statusCount, order.trangThai)) {
                         statusCount[order.trangThai]++;
                     }
                 });

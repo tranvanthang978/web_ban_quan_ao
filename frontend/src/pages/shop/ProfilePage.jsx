@@ -75,7 +75,7 @@ const ProfilePage = () => {
       }
     };
     fetchOrders();
-  }, [isAuthenticated, navigate, logout]);
+  }, [isAuthenticated, user, navigate, logout]);
 
   const handleCancelOrder = async (orderId) => {
     if (!window.confirm("Bạn có chắc chắn muốn hủy đơn hàng này không?")) return;

@@ -1,20 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
     X,
     Loader2,
-    User,
-    MapPin,
-    Phone,
-    Mail,
-    Calendar,
-    CreditCard,
-    Package,
-    CheckCircle,
-    Truck,
-    XCircle,
-    Clock,
     Check
 } from 'lucide-react';
 import adminOrderApi from '../../api/adminOrderApi';
@@ -27,11 +16,7 @@ const OrderDetailPage = () => {
     const [updating, setUpdating] = useState(false);
     const [selectedStatus, setSelectedStatus] = useState('');
 
-    useEffect(() => {
-        fetchOrderDetail();
-    }, [id]);
-
-    const fetchOrderDetail = async () => {
+    const fetchOrderDetail = useCallback(async () => {
         try {
             setLoading(true);
             const response = await adminOrderApi.getById(id);
@@ -48,7 +33,11 @@ const OrderDetailPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id, navigate]);
+
+    useEffect(() => {
+        fetchOrderDetail();
+    }, [fetchOrderDetail]);
 
     const handleUpdateStatus = async () => {
         if (selectedStatus === order.trangThai) {
@@ -63,7 +52,7 @@ const OrderDetailPage = () => {
                 toast.success('Cập nhật trạng thái thành công');
                 navigate('/admin/orders');
             }
-        } catch (error) {
+        } catch {
             toast.error('Không thể cập nhật trạng thái');
         } finally {
             setUpdating(false);

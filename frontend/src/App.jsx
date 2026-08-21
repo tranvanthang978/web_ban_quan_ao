@@ -11,7 +11,6 @@ import { ChatProvider } from './context/ChatContext';
 // Components
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTop from './components/ScrollToTop';
-import ChatPopup from './components/ChatPopup';
 import ConditionalChatPopup from './components/ConditionalChatPopup';
 
 // Layouts

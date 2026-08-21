@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import {
-    Plus,
     Edit2,
     Trash2,
     Search,
@@ -166,7 +165,7 @@ const UsersPage = () => {
                 setDeleteId(null);
                 fetchUsers();
             }
-        } catch (error) {
+        } catch {
             toast.error('Không thể xóa người dùng');
         }
     };
@@ -179,7 +178,7 @@ const UsersPage = () => {
                 toast.success('Cập nhật trạng thái thành công');
                 fetchUsers();
             }
-        } catch (error) {
+        } catch {
             toast.error('Không thể cập nhật trạng thái');
         }
     };

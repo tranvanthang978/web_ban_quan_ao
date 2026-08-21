@@ -119,7 +119,7 @@ const CategoriesPage = () => {
                 setDeleteId(null);
                 fetchCategories();
             }
-        } catch (error) {
+        } catch {
             toast.error('Không thể xóa danh mục');
         }
     };
@@ -132,7 +132,7 @@ const CategoriesPage = () => {
                 toast.success('Cập nhật trạng thái thành công');
                 fetchCategories();
             }
-        } catch (error) {
+        } catch {
             toast.error('Không thể cập nhật trạng thái');
         }
     };

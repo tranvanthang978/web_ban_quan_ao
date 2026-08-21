@@ -5,7 +5,6 @@ import {
     ArrowLeft,
     Save,
     Loader2,
-    Upload,
     X
 } from 'lucide-react';
 import adminProductApi from '../../api/adminProductApi';
@@ -67,7 +66,7 @@ const ProductFormPage = () => {
                         trangThai: product.trangThai ?? true
                     });
                 }
-            } catch (error) {
+            } catch {
                 toast.error('Không thể tải thông tin sản phẩm');
                 navigate('/admin/products');
             } finally {

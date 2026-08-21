@@ -50,7 +50,6 @@ const TestVNPayPage = () => {
               <h3 className="font-bold text-blue-900 mb-2">Thông tin cấu hình:</h3>
               <ul className="text-sm text-blue-800 space-y-1">
                 <li>• TmnCode: VZEOUUKT</li>
-                <li>• HashSecret: WURJ84U5JR5XLZIQPD1AT1V330OHYGET</li>
                 <li>• Amount: 100,000 VND</li>
                 <li>• Order Type: billpayment</li>
               </ul>

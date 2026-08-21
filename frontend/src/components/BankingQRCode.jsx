@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X, Copy, CheckCircle, Download } from 'lucide-react';
 import { toast } from 'react-toastify';
 

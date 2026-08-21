@@ -119,7 +119,7 @@ const AccountSettingsPage = () => {
             setSaving(true);
             toast.info('Tính năng đổi mật khẩu đang được phát triển');
             // TODO: Implement password change API
-        } catch (error) {
+        } catch {
             toast.error('Không thể đổi mật khẩu');
         } finally {
             setSaving(false);

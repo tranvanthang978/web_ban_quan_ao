@@ -1,0 +1,2 @@
+npm --prefix frontend run lint:staged
+npm --prefix frontend run build

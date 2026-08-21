@@ -1,13 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
-    Search,
     Loader2,
     ShoppingCart,
     ChevronLeft,
     ChevronRight,
-    Eye,
     CheckCircle,
     Truck,
     XCircle,
@@ -26,7 +24,7 @@ const OrdersPage = () => {
     const pageSize = 10;
 
     // Fetch orders
-    const fetchOrders = async () => {
+    const fetchOrders = useCallback(async () => {
         try {
             setLoading(true);
 
@@ -50,11 +48,11 @@ const OrdersPage = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [currentPage, statusFilter]);
 
     useEffect(() => {
         fetchOrders();
-    }, [currentPage, statusFilter]);
+    }, [fetchOrders]);
 
     const formatPrice = (price) => {
         return new Intl.NumberFormat('vi-VN').format(price) + ' đ';

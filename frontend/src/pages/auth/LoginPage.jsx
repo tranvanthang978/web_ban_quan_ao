@@ -59,7 +59,7 @@ const LoginPage = () => {
       } else {
         navigate('/');
       }
-    } catch (error) {
+    } catch {
       toast.error("Sai tên đăng nhập hoặc mật khẩu!");
     } finally {
       setLoading(false);

@@ -86,7 +86,7 @@ const ProductsPage = () => {
                 setTotalCount(response.data?.length || 0);
                 setTotalPages(1);
             }
-        } catch (error) {
+        } catch {
             toast.error('Lỗi tìm kiếm');
         } finally {
             setLoading(false);
@@ -109,7 +109,7 @@ const ProductsPage = () => {
                 setTotalCount(response.data?.length || 0);
                 setTotalPages(1);
             }
-        } catch (error) {
+        } catch {
             toast.error('Lỗi lọc theo danh mục');
         } finally {
             setLoading(false);
@@ -126,7 +126,7 @@ const ProductsPage = () => {
                 setDeleteId(null);
                 fetchProducts(currentPage);
             }
-        } catch (error) {
+        } catch {
             toast.error('Không thể xóa sản phẩm');
         } finally {
             setDeleting(false);
@@ -141,7 +141,7 @@ const ProductsPage = () => {
                 toast.success('Cập nhật trạng thái thành công');
                 fetchProducts(currentPage);
             }
-        } catch (error) {
+        } catch {
             toast.error('Không thể cập nhật trạng thái');
         }
     };

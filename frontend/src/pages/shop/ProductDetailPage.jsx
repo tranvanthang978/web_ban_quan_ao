@@ -30,7 +30,7 @@ const ProductDetailPage = () => {
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
-  const variants = product?.sanPhamChiTiets || [];
+  const variants = useMemo(() => product?.sanPhamChiTiets || [], [product?.sanPhamChiTiets]);
 
   // Get all available images
   const productImages = useMemo(() => {
@@ -64,7 +64,7 @@ const ProductDetailPage = () => {
         } else {
           setError('Không tìm thấy sản phẩm');
         }
-      } catch (err) {
+      } catch {
         setError('Có lỗi xảy ra khi tải sản phẩm');
       } finally {
         setLoading(false);
@@ -160,7 +160,7 @@ const ProductDetailPage = () => {
       setAddingToCart(true);
       const success = await addToCart(variantToAdd.sanPhamChiTietId, quantity);
       if (success) toast.success(`Đã thêm ${quantity} sản phẩm vào giỏ hàng!`);
-    } catch (err) {
+    } catch {
       toast.error('Không thể thêm vào giỏ hàng');
     } finally {
       setAddingToCart(false);

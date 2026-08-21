@@ -1,26 +1,14 @@
 import { Link } from 'react-router-dom';
 import { Heart, Trash2, ShoppingCart, Loader2 } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
-import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { toast } from 'react-toastify';
 
 const WishlistPage = () => {
   const { wishlist, loading, removeFromWishlist } = useWishlist();
-  const { addToCart } = useCart();
   const { isAuthenticated } = useAuth();
 
   const formatPrice = (price) => {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
-  };
-
-  const handleAddToCart = async (sanPhamId) => {
-    // Tìm sản phẩm trong wishlist để lấy variant đầu tiên
-    const product = wishlist.find(item => item.sanPhamId === sanPhamId);
-    if (!product) return;
-
-    // Giả sử thêm variant đầu tiên vào giỏ (cần điều chỉnh theo logic thực tế)
-    toast.info('Vui lòng chọn size và màu trong trang chi tiết sản phẩm');
   };
 
   if (!isAuthenticated) {
